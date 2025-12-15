@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concessionaria</title>
+    <style>
+        /* --- CSS (Estilos) --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: transparent;
+            height: 100vh;
+            width: 100vw;
+            display: none; /* Começa oculto */
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Container Principal (Tablet) */
+        #app-container {
+            width: 85%;
+            height: 85%;
+            max-width: 1200px;
+            background-color: #0f0f13;
+            border-radius: 24px;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #1f2937;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 90px;
+            background-color: #141418;
+            border-right: 1px solid #1f2937;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 0;
+            z-index: 10;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #7c3aed;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: #1f2937;
+            color: #fff;
+        }
+
+        .nav-btn.active::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            height: 20px;
+            width: 4px;
+            background-color: #7c3aed;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Conteúdo Principal */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: radial-gradient(circle at top right, #1f293740 0%, transparent 40%);
+        }
+
+        header {
+            height: 80px;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        h1 { color: #fff; font-size: 1.5rem; }
+        h1 span { color: #9ca3af; font-size: 0.9rem; font-weight: 400; display: block; }
+
+        .balance-box {
+            background: rgba(31, 41, 55, 0.5);
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            border: 1px solid #374151;
+            color: #4ade80;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Área de Conteúdo */
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Scrollbar customizada */
+        .content-area::-webkit-scrollbar { width: 6px; }
+        .content-area::-webkit-scrollbar-track { background: transparent; }
+        .content-area::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+
+        /* Telas (Abas) */
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Home Dashboard */
+        .banner {
+            width: 100%;
+            height: 250px;
+            background-image: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1500');
+            background-size: cover;
+            background-position: center;
+            border-radius: 16px;
+            position: relative;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .banner:hover { transform: scale(1.01); }
+        .banner-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            border-radius: 16px;
+            display: flex; flex-direction: column; justify-content: center; padding: 3rem;
+        }
+        .banner h2 { color: white; font-size: 2.5rem; max-width: 400px; margin-bottom: 1rem; }
+        .btn-cta {
+            background: white; color: black; padding: 10px 24px; border-radius: 99px; font-weight: bold; width: fit-content; cursor: pointer;
+        }
+
+        /* Catálogo */
+        .filters { display: flex; gap: 1rem; margin-bottom: 2rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        .category-list { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 5px; }
+        .cat-btn {
+            background: rgba(31, 41, 55, 0.5); color: #9ca3af; padding: 8px 16px; border-radius: 99px; cursor: pointer; transition: 0.2s; font-size: 0.9rem;
+        }
+        .cat-btn.active, .cat-btn:hover { background: white; color: black; }
+        
+        .search-input {
+            background: rgba(31, 41, 55, 0.5); border: 1px solid #374151; padding: 8px 16px; border-radius: 99px; color: white; outline: none; width: 250px;
+        }
+
+        .grid-vehicles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            padding-bottom: 2rem;
+        }
+
+        .vehicle-card {
+            background: #1a1a20;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .vehicle-card:hover { transform: translateY(-5px); border-color: #7c3aed; }
+        
+        .card-img {
+            height: 160px; width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 1rem; position: relative;
+        }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .card-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; }
+        
+        .card-info h3 { color: white; font-size: 1.1rem; margin-bottom: 0.2rem; }
+        .card-info p { color: #6b7280; font-size: 0.8rem; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+        .price { color: #4ade80; font-weight: bold; font-family: monospace; font-size: 1.1rem; }
+        .btn-mini { width: 32px; height: 32px; background: #374151; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+
+        /* Modal */
+        #modal-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 50;
+            display: none; align-items: center; justify-content: center; padding: 2rem;
+        }
+        #modal-overlay.open { display: flex; }
+
+        .modal-content {
+            background: #141418; width: 100%; max-width: 900px; height: 500px; border-radius: 24px; border: 1px solid #374151;
+            display: flex; overflow: hidden; position: relative;
+        }
+        .close-modal { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.5); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; font-size: 1.2rem; }
+        .close-modal:hover { background: #ef4444; }
+
+        .modal-img { flex: 2; position: relative; }
+        .modal-img img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-img-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem; background: linear-gradient(to top, #141418, transparent); }
+        .modal-img h2 { color: white; font-size: 2.5rem; text-transform: uppercase; }
+        .modal-img span { color: #a78bfa; font-weight: bold; }
+
+        .modal-details { flex: 1; padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; background: #18181b; }
+        .spec-item { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+        .progress-bar { flex: 1; height: 6px; background: #3f3f46; border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #7c3aed; width: 0%; transition: width 0.5s; }
+        .spec-label { color: #9ca3af; font-size: 0.8rem; width: 80px; }
+
+        .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+        .btn-buy { background: #7c3aed; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-buy:hover { background: #6d28d9; }
+        .btn-test { background: transparent; color: #d1d5db; border: 1px solid #4b5563; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+        .btn-test:hover { background: #27272a; }
+
+        /* Notification Toast */
+        #notification {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            padding: 12px 24px; border-radius: 12px; color: white; font-weight: bold;
+            display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 100;
+        }
+        #notification.success { background: #22c55e; }
+        #notification.error { background: #ef4444; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div style="position: absolute; top: 15px; right: 15px; z-index: 50;">
+            <div class="nav-btn" onclick="closeNui()" style="background: rgba(0,0,0,0.5); color:white;">✕</div>
+        </div>
+
+        <aside>
+            <div class="brand-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+            </div>
+            
+            <nav>
+                <div class="nav-btn active" id="btn-home" onclick="changeTab('home')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="nav-btn" id="btn-catalog" onclick="changeTab('catalog')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>
+                <div class="nav-btn" id="btn-profile" onclick="changeTab('profile')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+            </nav>
+        </aside>
+
+        <main>
+            <header>
+                <div>
+                    <h1>Premium Motors <span id="player-name">Bem vindo, Visitante</span></h1>
+                </div>
+                <div class="balance-box">$ <span id="player-balance">0</span></div>
+            </header>
+
+            <div class="content-area">
+                
+                <div id="tab-home" class="tab-content active">
+                    <div class="banner" onclick="changeTab('catalog')">
+                        <div class="banner-overlay">
+                            <span style="color: #a78bfa; font-weight: bold; letter-spacing: 2px; font-size: 0.8rem;">NOVIDADE</span>
+                            <h2>Domine as ruas de Los Santos.</h2>
+                            <div class="btn-cta">Ver Estoque</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-catalog" class="tab-content">
+                    <div class="filters">
+                        <div class="category-list" id="category-container">
+                            </div>
+                        <input type="text" class="search-input" placeholder="Buscar veículo..." id="search-box" onkeyup="filterVehicles()">
+                    </div>
+                    <div class="grid-vehicles" id="vehicles-container">
+                        </div>
+                </div>
+
+                <div id="tab-profile" class="tab-content">
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#6b7280;">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <h2 style="margin: 1rem 0; color:white;">Seus Dados</h2>
+                        <div style="background:#1f2937; padding:1.5rem; border-radius:12px; width:300px;">
+                            <p style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><span>ID:</span> <span id="profile-id" style="color:white;">0</span></p>
+                            <p style="display:flex; justify-content:space-between;"><span>Saldo:</span> <span id="profile-balance" style="color:#4ade80;">$ 0</span></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <div id="notification">Mensagem aqui</div>
+
+        <div id="modal-overlay">
+            <div class="modal-content">
+                <div class="close-modal" onclick="closeModal()">✕</div>
+                <div class="modal-img">
+                    <img id="m-image" src="" alt="">
+                    <div class="modal-img-overlay">
+                        <h2 id="m-label">VEÍCULO</h2>
+                        <span id="m-category">CATEGORIA</span>
+                    </div>
+                </div>
+                <div class="modal-details">
+                    <div>
+                        <div style="margin-bottom: 2rem;">
+                            <p style="color:#9ca3af; font-size: 0.8rem; text-transform:uppercase;">Preço</p>
+                            <div class="price" style="font-size: 2rem;" id="m-price">$ 0</div>
+                        </div>
+                        
+                        <div class="spec-item"><span class="spec-label">Velocidade</span><div class="progress-bar"><div class="progress-fill" id="bar-speed" style="width: 50%;"></div></div></div>
+                        <div class="spec-item"><span class="spec-label">Controle</span><div class="progress-bar"><div class="progress-fill" id="bar-handling" style="width: 50%;"></div></div></div>
+                        
+                        <p style="color:#6b7280; font-size: 0.9rem; margin-top: 1rem; font-style:italic;" id="m-desc">Descrição do veículo.</p>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button class="btn-test" onclick="doTestDrive()">Test Drive</button>
+                        <button class="btn-buy" onclick="doBuy()">Comprar Veículo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- LÓGICA JAVASCRIPT ---
+
+        let allVehicles = [];
+        let currentVehicle = null;
+        let selectedCategory = "Todos";
+        let playerData = { balance: 0, name: "Visitante", id: 0 };
+
+        const categories = ["Todos", "Esportivos", "SUVs", "Motos", "Off-road", "Luxo"];
+
+        // Inicialização
+        window.addEventListener('load', () => {
+            renderCategories();
+        });
+
+        // Escuta mensagens do Lua
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            
+            if (data.action === 'open') {
+                document.body.style.display = 'flex';
+                if (data.data.vehicles) {
+                    allVehicles = data.data.vehicles;
+                    renderVehicles();
+                }
+                if (data.data.player) {
+                    updatePlayerInfo(data.data.player);
+                }
+            } 
+            else if (data.action === 'close') {
+                document.body.style.display = 'none';
+                closeModal();
+            }
+            else if (data.action === 'updateBalance') {
+                playerData.balance = data.data.balance;
+                updateBalanceDisplay();
+            }
+            else if (data.action === 'notify') {
+                showNotification(data.data.title + ": " + data.data.msg, data.data.type);
+            }
+        });
+
+        // Fechar com ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if(document.getElementById('modal-overlay').classList.contains('open')) {
+                    closeModal();
+                } else {
+                    closeNui();
+                }
+            }
+        });
+
+        function closeNui() {
+            fetch(`https://${GetParentResourceName()}/close`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            document.body.style.display = 'none';
+        }
+
+        function GetParentResourceName() {
+            // Tenta pegar o nome do resource, fallback para teste
+            return (window.GetParentResourceName ? window.GetParentResourceName() : 'vrp_concessionaria');
+        }
+
+        // Navegação de Abas
+        function changeTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('btn-' + tabName).classList.add('active');
+        }
+
+        // Renderização
+        function updatePlayerInfo(data) {
+            playerData = data;
+            document.getElementById('player-name').innerText = "Bem vindo, " + data.name;
+            document.getElementById('profile-id').innerText = data.id;
+            updateBalanceDisplay();
+        }
+
+        function updateBalanceDisplay() {
+            const el = document.getElementById('player-balance');
+            const elProfile = document.getElementById('profile-balance');
+            const formatted = playerData.balance.toLocaleString('pt-BR');
+            el.innerText = formatted;
+            elProfile.innerText = "$ " + formatted;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-container');
+            container.innerHTML = '';
+            categories.forEach(cat => {
+                const btn = document.createElement('div');
+                btn.className = `cat-btn ${cat === selectedCategory ? 'active' : ''}`;
+                btn.innerText = cat;
+                btn.onclick = () => {
+                    selectedCategory = cat;
+                    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    filterVehicles();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderVehicles() {
+            const container = document.getElementById('vehicles-container');
+            const search = document.getElementById('search-box').value.toLowerCase();
+            container.innerHTML = '';
+
+            const filtered = allVehicles.filter(v => {
+                const matchCat = selectedCategory === "Todos" || v.category === selectedCategory;
+                const matchSearch = v.label.toLowerCase().includes(search);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="color:#6b7280; grid-column: 1/-1; text-align:center; padding: 2rem;">Nenhum veículo encontrado.</div>';
+                return;
+            }
+
+            filtered.forEach(v => {
+                const card = document.createElement('div');
+                card.className = 'vehicle-card';
+                card.innerHTML = `
+                    <div class="card-img">
+                        <img src="${v.image}" onerror="this.src='https://via.placeholder.com/300?text=Sem+Imagem'">
+                        <div class="card-badge">${v.category}</div>
+                    </div>
+                    <div class="card-info">
+                        <h3>${v.label}</h3>
+                        <p>${v.name}</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="price">$ ${v.price.toLocaleString('pt-BR')}</div>
+                        <div class="btn-mini">➜</div>
+                    </div>
+                `;
+                card.onclick = () => openModal(v);
+                container.appendChild(card);
+            });
+        }
+
+        function filterVehicles() {
+            renderVehicles();
+        }
+
+        // Modal Logic
+        function openModal(vehicle) {
+            currentVehicle = vehicle;
+            document.getElementById('m-image').src = vehicle.image;
+            document.getElementById('m-label').innerText = vehicle.label;
+            document.getElementById('m-category').innerText = vehicle.category;
+            document.getElementById('m-price').innerText = "$ " + vehicle.price.toLocaleString('pt-BR');
+            document.getElementById('m-desc').innerText = vehicle.description || "Sem descrição.";
+            
+            // Barras de progresso
+            document.getElementById('bar-speed').style.width = (vehicle.speed || 50) + "%";
+            document.getElementById('bar-handling').style.width = (vehicle.handling || 50) + "%";
+
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('open');
+            currentVehicle = null;
+        }
+
+        // Ações de Compra
+        function doBuy() {
+            if(!currentVehicle) return;
+            
+            // Feedback visual imediato (loading fake)
+            const btn = document.querySelector('.btn-buy');
+            const originalText = btn.innerText;
+            btn.innerText = "Processando...";
+            btn.style.opacity = "0.7";
+
+            fetch(`https://${GetParentResourceName()}/buyVehicle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    vehicleModel: currentVehicle.name,
+                    price: currentVehicle.price,
+                    vehicleLabel: currentVehicle.label
+                })
+            });
+
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.opacity = "1";
+                closeModal();
+            }, 1000);
+        }
+
+        function doTestDrive() {
+            if(!currentVehicle) return;
+            fetch(`https://${GetParentResourceName()}/testDrive`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicleModel: currentVehicle.name })
+            });
+            showNotification("Solicitado Test Drive", "success");
+        }
+
+        function showNotification(msg, type) {
+            const el = document.getElementById('notification');
+            el.innerText = msg;
+            el.className = type === 'error' || type === 'negado' ? 'error' : 'success';
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+
+    </script>
+</body>
+</html>
